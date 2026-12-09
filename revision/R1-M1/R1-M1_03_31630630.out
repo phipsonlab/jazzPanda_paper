@@ -1,0 +1,15 @@
+------------------------------------------------------------------------
+Job Started on Wed Dec  9 06:17:18 PM AEDT 2026
+Node: med-n13
+Job ID: 31630630
+------------------------------------------------------------------------
+Loading [1mR/4.5.1[22m
+  [94mLoading requirement[0m: libpng/1.6.43 libjpeg-turbo/3.0.2 libtiff/4.6.0
+    ninja/1.11.1 bzip2/1.0.8 pcre2/10.42 openjdk/21.0.2 cairo/1.19.0
+cosmx_hhliver : bins 1600 | probes 197 | feature_name class character | detections per family 467677 133020 | background equals summed per-probe vectors: TRUE TRUE 
+cosmx_hlc : bins 1600 | probes 197 | feature_name class character | detections per family 652164 268669 | background equals summed per-probe vectors: TRUE TRUE 
+merscope_hbreast: control names not starting with Blank:  
+merscope_hbreast : bins 2500 | probes 50 | feature_name class factor | detections per family 2440773 | background equals summed per-probe vectors: TRUE 
+------------------------------------------------------------------------
+Job Completed on Wed Dec  9 06:44:07 PM AEDT 2026
+------------------------------------------------------------------------
