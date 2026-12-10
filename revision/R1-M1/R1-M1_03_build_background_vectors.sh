@@ -7,8 +7,6 @@
 #SBATCH --mem=200G
 #SBATCH --cpus-per-task=2
 
-# Submit from the repo root:
-#   sbatch revision/R1-M1/R1-M1_03_build_background_vectors.sh
 
 echo "------------------------------------------------------------------------"
 echo "Job Started on $(date)"

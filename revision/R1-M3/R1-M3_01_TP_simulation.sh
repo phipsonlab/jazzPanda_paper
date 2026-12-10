@@ -7,9 +7,6 @@
 #SBATCH --mem=250G
 #SBATCH --cpus-per-task=2
 
-# Submit from the repo root:
-#   sbatch revision/R1-M3/R1-M3_01_TP_simulation.sh
-# Output: revision/R1-M3/results/cosmx_hlc_simulation_TP/
 
 echo "------------------------------------------------------------------------"
 echo "Job Started on $(date)"
