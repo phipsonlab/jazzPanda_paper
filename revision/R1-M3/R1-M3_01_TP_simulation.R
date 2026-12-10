@@ -256,7 +256,7 @@ for (i in seq_len(nrow(mg_df))){
                                    target_cluster=target_cluster,
                                    sim_td = sim_td)
     saveRDS(simualted_coord, 
-            paste0(gene_i,"_",target_cluster,"s", global_seed_lst[i], "_simulated_coords.Rds"))
+            paste0(gene_i,"_",target_cluster,"_s", global_seed_lst[i], "_simulated_coords.Rds"))
     
     p = ggplot(simualted_coord, aes(x = x, y = y, colour = where)) +
         geom_point(size = 0.1, alpha = 0.6) +
