@@ -20,8 +20,15 @@ library(here)
 
 
 
+# Run from the repo root:
+#   sbatch revision/R1-M3/R1-M3_01_TP_simulation.sh
+# Output: revision/R1-M3/results/cosmx_hlc_simulation_TP/
+
 # load data
-seu=readRDS("/vast/projects/xenium_5k/data/jazzPanda_paper_dataset/CosMx_normal_and_diseased_liver_samples/LiverDataReleaseSeurat_newUMAP.RDS")
+data_root = Sys.getenv("JAZZPANDA_DATA")
+if (data_root == "") stop("Set JAZZPANDA_DATA to the jazzPanda_paper_dataset folder")
+seu=readRDS(file.path(data_root, "CosMx_normal_and_diseased_liver_samples",
+                      "LiverDataReleaseSeurat_newUMAP.RDS"))
 # local cell metadata
 metadata=as.data.frame(seu@meta.data)
 cat("Number of cells in cancer and normal samples: ",nrow(metadata))
@@ -132,8 +139,9 @@ clusters_info$anno = factor(clusters_info$anno,
                                      "Central.venous.LSECs","Cholangiocytes","Hep",
                                      "Portal.endothelial.cells",
                                      "NK.like.cells","Erthyroid.cells"))
-clusters_info$cluster =  paste("c",as.numeric(factor(clusters_info$anno)), sep="")
-clusters_info$cluster =factor(clusters_info$cluster, levels=paste("c",1:13, sep=""))
+# same labels as the published result (mg_cosmx_human_liver_cancer.R line 144),
+# so that the clusters in mg_df below match clusters_info$cluster
+clusters_info$cluster = clusters_info$anno
 clusters_info$cell_id = row.names(clusters_info)
 
 clusters_info$sample = "cancer"
@@ -183,6 +191,9 @@ y_rng=range(hl_cancer$y, na.rm = TRUE)
 w_x=c(floor(x_rng[1]), ceiling(x_rng[2]))
 w_y=c(floor(y_rng[1]), ceiling(y_rng[2]))
 W=owin(w_x, w_y)
+# plot size follows the shape of the tissue window
+pdf_width = 6
+pdf_height = pdf_width * diff(w_y) / diff(w_x)
 
 
 
@@ -203,12 +214,10 @@ mg_df <- get_top_mg(res_lst, coef_cutoff = 0.05) %>%
 set.seed(989)
 global_seed_lst = sample(1:999999, size=nrow(mg_df),replace = FALSE)
 
-args=commandArgs(trailingOnly = FALSE)
 
 
-
-sim_one_marker=function(clusters_info, target_cluster, sim_td, xlim=w_x, ylim=w_y,
-                       p_in = 0.8, size = 1, size_bg=100, bin = 10, sd = 3) {
+sim_one_marker=function(clusters_info, target_cluster, sim_td,
+                       p_in = 0.8, size = 1, size_bg=100, sd = 3) {
     
     
     cl=clusters_info[clusters_info$cluster == target_cluster, ]
@@ -221,37 +230,24 @@ sim_one_marker=function(clusters_info, target_cluster, sim_td, xlim=w_x, ylim=w_
                      y = cl$y[simulated_counts_in] + rnorm(length(simulated_counts_in), sd = sd),
                      where = rep("within_cluster", length(simulated_counts_in)))
     
-    # simulate remaining cells = 20% negative binomial count per bin over the tissue range
-    nx  =ceiling(diff(xlim) / bin)
-    ny  =ceiling(diff(ylim) / bin)
-    grid=expand.grid(ix = 0:(nx - 1), iy = 0:(ny - 1))
-    cl_ix=pmin(floor((cl$x - xlim[1]) / bin), nx - 1)
-    cl_iy=pmin(floor((cl$y - ylim[1]) / bin), ny - 1)
-    grid =grid[!(paste(grid$ix, grid$iy) %in% paste(cl_ix, cl_iy)), ]
-    
-    n_out=rnbinom(nrow(grid), size = size_bg, mu = (1 - p_in) * sim_td / nrow(grid))
-    simulated_counts_out=rep(seq_len(nrow(grid)), n_out)
-    outside <- data.frame(x = xlim[1] + (grid$ix[simulated_counts_out] + runif(length(simulated_counts_out))) * bin,
-                          y = ylim[1] + (grid$iy[simulated_counts_out] + runif(length(simulated_counts_out))) * bin,
+    # simulate remaining 20% = negative binomial count per cell of the other
+    # clusters, placed randomly near the real centroid of that cell
+    other=clusters_info[clusters_info$cluster != target_cluster, ]
+    n_out=rnbinom(nrow(other), size = size_bg, mu = (1 - p_in) * sim_td / nrow(other))
+    simulated_counts_out=rep(seq_len(nrow(other)), n_out)
+    outside <- data.frame(x = other$x[simulated_counts_out] + rnorm(length(simulated_counts_out), sd = sd),
+                          y = other$y[simulated_counts_out] + rnorm(length(simulated_counts_out), sd = sd),
                           where = rep("outside_cluster", length(simulated_counts_out)))
     
     rbind(inside, outside)
 }
 
-script_dir <- if (any(grepl("^--file=", args))) {
-    dirname(normalizePath(sub("^--file=", "", args[grep("^--file=", args)][1])))
-} else {
-    normalizePath(getwd())   
-}
-
-## Output folder name
-output_dir_nm <- "cosmx_hlc_simulation_TP"
-
-out_dir <- file.path(script_dir, output_dir_nm)
-
+## Output folder
+out_dir <- here("revision", "R1-M3", "results", "cosmx_hlc_simulation_TP")
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 setwd(out_dir)
 
-for (i in nrow(mg_df)){
+for (i in seq_len(nrow(mg_df))){
     gene_i = mg_df$gene[i]
     set.seed(global_seed_lst[i])
     sim_td = nrow(hl_cancer[hl_cancer$feature_name == gene_i,])
