@@ -246,10 +246,6 @@ sim_one_marker=function(clusters_info, target_cluster, sim_td,
 ## Output folder
 out_dir <- here("revision", "R1-M3", "cosmx_hlc_simulation_TP")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-## Figure folder
-fig_dir <- here("revision", "R1-M3", "cosmx_hlc_simulation_TP_figures")
-dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
-setwd(out_dir)
 
 for (i in seq_len(nrow(mg_df))){
     gene_i = mg_df$gene[i]
@@ -262,18 +258,5 @@ for (i in seq_len(nrow(mg_df))){
     saveRDS(simualted_coord, 
             paste0(gene_i,"_",target_cluster,"_s", global_seed_lst[i], "_simulated_coords.Rds"))
     
-    p = ggplot(simualted_coord, aes(x = x, y = y, colour = where)) +
-        geom_point(size = 0.1, alpha = 0.6) +
-        scale_colour_manual(values = c(within_cluster = "red",
-                                       outside_cluster = "grey50")) +
-        coord_fixed(xlim = w_x, ylim = w_y, expand = FALSE) +
-        guides(colour = guide_legend(override.aes = list(size = 2, alpha = 1))) +
-        labs(title = paste0(gene_i, " (", target_cluster, "), n = ", nrow(simualted_coord)),
-             x = "x (µm)", y = "y (µm)", colour = NULL) +
-        theme_bw() +
-        theme(panel.grid = element_blank())
-    
-    ggsave(file.path(fig_dir, paste0(gene_i, "_simulated_coords.jpg")), p,
-           width = pdf_width + 1.5, height = pdf_height + 0.8, dpi = 300)
 }
 
