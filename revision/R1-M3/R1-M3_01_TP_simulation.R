@@ -22,7 +22,8 @@ library(here)
 
 # Run from the repo root:
 #   sbatch revision/R1-M3/R1-M3_01_TP_simulation.sh
-# Output: revision/R1-M3/results/cosmx_hlc_simulation_TP/
+# Output: revision/R1-M3/cosmx_hlc_simulation_TP/ (simulated coordinates)
+#         revision/R1-M3/cosmx_hlc_simulation_TP_figures/ (plots)
 
 # load data
 data_root = Sys.getenv("JAZZPANDA_DATA")
@@ -243,8 +244,11 @@ sim_one_marker=function(clusters_info, target_cluster, sim_td,
 }
 
 ## Output folder
-out_dir <- here("revision", "R1-M3", "results", "cosmx_hlc_simulation_TP")
+out_dir <- here("revision", "R1-M3", "cosmx_hlc_simulation_TP")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+## Figure folder
+fig_dir <- here("revision", "R1-M3", "cosmx_hlc_simulation_TP_figures")
+dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
 setwd(out_dir)
 
 for (i in seq_len(nrow(mg_df))){
@@ -269,7 +273,7 @@ for (i in seq_len(nrow(mg_df))){
         theme_bw() +
         theme(panel.grid = element_blank())
     
-    ggsave(paste0(gene_i, "_simulated_coords.pdf"), p,
-           width = pdf_width + 1.5, height = pdf_height + 0.8)
+    ggsave(file.path(fig_dir, paste0(gene_i, "_simulated_coords.jpg")), p,
+           width = pdf_width + 1.5, height = pdf_height + 0.8, dpi = 300)
 }
 
