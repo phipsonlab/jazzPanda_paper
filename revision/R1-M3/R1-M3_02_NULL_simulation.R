@@ -147,9 +147,23 @@ global_seed_lst = sample(1:999999, size=N_REPEAT,replace = FALSE)
 all_genes = row.names(seu)
 
 sim_dir <- here("revision", "R1-M3", "cosmx_hlc_simulation_NULL")
+dir.create(sim_dir, recursive = TRUE, showWarnings = FALSE)
 
+# Slurm array: each task runs N_PER_TASK of the N_REPEAT shuffles
+task_id = as.integer(commandArgs(trailingOnly = TRUE)[1])
+if (is.na(task_id)) stop("Give the Slurm array task ID as the first argument")
+N_PER_TASK = 10
+repeat_idx = ((task_id-1)*N_PER_TASK+1):(task_id*N_PER_TASK)
 
-for (i in 1:N_REPEAT){
+# limma input: the cell order is the same in every shuffle, so build it once
+y <- DGEList(GetAssayData(seu, layer = "counts")[, cluster_info$cell_id])
+y$genes <-row.names(seu)
+logcounts <- speckle::normCounts(y,log=TRUE,prior.count=0.1)
+rm(y)
+
+for (i in repeat_idx){
+    # skip a shuffle that is already saved, so a resubmitted task continues
+    if (file.exists(file.path(sim_dir, paste0("s", global_seed_lst[i],"cosmx_hlc_perm_lst.Rds")))) next
     set.seed(global_seed_lst[i])
     curr_cluster = cluster_info
     message(format(Sys.time(), "%H:%M:%S"), " seed_idx=",i, " started")
@@ -157,8 +171,7 @@ for (i in 1:N_REPEAT){
     # shuffle the cluster labels 
     curr_cluster$cluster = sample(cluster_info$cluster, size = nrow(cluster_info),replace = FALSE)
     
-    # get cluster vector for the shuffled cells for jazzPanda 
-    tested_genes = unique(sim_coords$gene)
+    # get cluster vector for the shuffled cells for jazzPanda
     cluster_vector_simulated = get_vectors(x= NULL,
                                sample_names = "cancer",
                                cluster_info = curr_cluster,
@@ -193,10 +206,6 @@ for (i in 1:N_REPEAT){
     
     # limma
     message(format(Sys.time(), "%H:%M:%S"), " limma started")
-    y <- DGEList(seu[, curr_cluster$cell_id])
-    y$genes <-row.names(seu)
-    
-    logcounts <- speckle::normCounts(y,log=TRUE,prior.count=0.1)
     maxclust <- length(unique(curr_cluster$cluster))
     
     grp <- curr_cluster$cluster
