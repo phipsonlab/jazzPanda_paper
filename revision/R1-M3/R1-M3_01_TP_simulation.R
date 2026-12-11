@@ -19,12 +19,6 @@ library(purrr)
 library(here)
 
 
-
-# Run from the repo root:
-#   sbatch revision/R1-M3/R1-M3_01_TP_simulation.sh
-# Output: revision/R1-M3/cosmx_hlc_simulation_TP/ (simulated coordinates)
-#         revision/R1-M3/cosmx_hlc_simulation_TP_figures/ (plots)
-
 # load data
 data_root = Sys.getenv("JAZZPANDA_DATA")
 if (data_root == "") stop("Set JAZZPANDA_DATA to the jazzPanda_paper_dataset folder")
@@ -161,27 +155,6 @@ rm(all_transcripts_cancer, seu)
 hl_cancer$x = hl_cancer$x * 1000
 hl_cancer$y = hl_cancer$y * 1000
 
-## load negative control coordinates
-### negprobes
-
-negprobes_coords=hl_cancer[grepl("^NegPrb", hl_cancer$feature_name), ]
-
-### falsecode
-falsecode_coords=hl_cancer[grepl("^FalseCode", hl_cancer$feature_name), ]
-
-# template starts here
-
-grid_length= 20
-sim_length = 100
-
-################ negative control background
-falsecode_coords$sample = "cancer"
-negprobes_coords$sample = "cancer"
-kpt_cols = c("x","y","feature_name","sample")
-nc_dff = as.data.frame(rbind(falsecode_coords[,kpt_cols],
-                             negprobes_coords[,kpt_cols]))
-falsecode_names = unique(falsecode_coords$feature_name)
-negprobe_names = unique(negprobes_coords$feature_name)
 
 
 ################
